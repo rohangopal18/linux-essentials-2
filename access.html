@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Access – Linux Essentials</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@400;600;700;800&display=swap">
+
+    <style>
+        /* ── Tokens ── */
+        :root {
+            --green:      #22c55e;
+            --green-dark: #16a34a;
+            --green-glow: rgba(34, 197, 94, 0.20);
+            --navy:       #111827;
+            --navy-deep:  #0f172a;
+            --white:      #ffffff;
+            --muted:      rgba(255,255,255,0.55);
+            --radius:     16px;
+            --ease:       cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Sora', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--navy-deep);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* ── Animated background ── */
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 20%, rgba(34,197,94,0.10) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 80%, rgba(30,58,138,0.35) 0%, transparent 65%),
+                var(--navy-deep);
+        }
+
+        /* Drifting grid */
+        .bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.028) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.028) 1px, transparent 1px);
+            background-size: 56px 56px;
+            animation: gridDrift 22s linear infinite;
+        }
+
+        @keyframes gridDrift {
+            from { background-position: 0 0; }
+            to   { background-position: 56px 56px; }
+        }
+
+        /* Floating orb */
+        .bg::after {
+            content: '';
+            position: absolute;
+            width: 500px; height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(34,197,94,0.07) 0%, transparent 70%);
+            bottom: -150px; right: -150px;
+            animation: orbFloat 10s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat {
+            0%,100% { transform: translate(0,0) scale(1); }
+            50%      { transform: translate(-40px,-30px) scale(1.1); }
+        }
+
+        /* ── Navbar ── */
+        header {
+            position: relative;
+            z-index: 10;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 8%;
+            background: rgba(17,24,39,0.80);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            animation: navDown 0.6s var(--ease) both;
+        }
+
+        @keyframes navDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to   { transform: translateY(0);      opacity: 1; }
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+            color: var(--white);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 28px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.88rem;
+            font-weight: 600;
+            position: relative;
+            transition: color 0.3s var(--ease);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            left: 0; bottom: -4px;
+            width: 0; height: 2px;
+            background: var(--green);
+            border-radius: 2px;
+            transition: width 0.3s var(--ease);
+        }
+
+        .nav-links a:hover { color: var(--white); }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* ── Main layout ── */
+        main {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+        }
+
+        /* ── Card ── */
+        .card {
+            width: 100%;
+            max-width: 460px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.10);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 44px 40px;
+            text-align: center;
+            box-shadow:
+                0 0 0 1px rgba(34,197,94,0.08),
+                0 24px 60px rgba(0,0,0,0.5);
+            animation: cardUp 0.7s 0.15s var(--ease) both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Green top accent line */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 60%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--green), transparent);
+            border-radius: 0 0 4px 4px;
+        }
+
+        @keyframes cardUp {
+            from { opacity: 0; transform: translateY(40px) scale(0.97); }
+            to   { opacity: 1; transform: translateY(0)    scale(1);    }
+        }
+
+        /* ── Lock icon ── */
+        .lock-icon {
+            width: 62px; height: 62px;
+            background: rgba(34,197,94,0.12);
+            border: 1px solid rgba(34,197,94,0.25);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin: 0 auto 24px;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% { box-shadow: 0 0 0 0   rgba(34,197,94,0.4); }
+            50%      { box-shadow: 0 0 0 12px rgba(34,197,94,0);   }
+        }
+
+        .card h1 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            margin-bottom: 8px;
+        }
+
+        .card > p {
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* ── Form elements ── */
+        .input-wrap {
+            position: relative;
+            margin-top: 28px;
+            text-align: left;
+        }
+
+        .input-wrap label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.5);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 8px;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            padding: 13px 44px 13px 16px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            color: var(--white);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+            letter-spacing: 0.05em;
+            outline: none;
+            transition: border-color 0.3s var(--ease), box-shadow 0.3s var(--ease), background 0.3s;
+        }
+
+        .input-wrap input::placeholder { color: rgba(255,255,255,0.25); }
+
+        .input-wrap input:focus {
+            border-color: var(--green);
+            background: rgba(34,197,94,0.06);
+            box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+        }
+
+        /* Show/hide toggle */
+        .toggle-eye {
+            position: absolute;
+            right: 13px;
+            bottom: 13px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: rgba(255,255,255,0.35);
+            transition: color 0.2s;
+            padding: 0;
+            width: auto;
+            margin: 0;
+        }
+
+        .toggle-eye:hover { color: var(--green); }
+
+        /* ── Submit button ── */
+        .btn-submit {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background: var(--green);
+            border: none;
+            color: white;
+            font-family: 'Sora', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s var(--ease), transform 0.2s var(--ease), box-shadow 0.3s var(--ease);
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.22), transparent);
+        }
+
+        .btn-submit:hover::before {
+            left: 150%;
+            transition: left 0.5s ease;
+        }
+
+        .btn-submit:hover {
+            background: var(--green-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(34,197,94,0.35);
+        }
+
+        .btn-submit:active { transform: translateY(0); }
+
+        /* Loading spinner inside button */
+        .btn-submit .spinner {
+            display: none;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ── Error / Success messages ── */
+        .msg {
+            margin-top: 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+        }
+
+        .msg.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .msg.error   { color: #f87171; }
+        .msg.success { color: var(--green); }
+
+        /* Shake animation on wrong password */
+        @keyframes shake {
+            0%,100% { transform: translateX(0); }
+            20%     { transform: translateX(-8px); }
+            40%     { transform: translateX(8px); }
+            60%     { transform: translateX(-5px); }
+            80%     { transform: translateX(5px); }
+        }
+
+        .card.shake { animation: shake 0.45s var(--ease); }
+
+        /* ── Hint / footer ── */
+        .hint {
+            margin-top: 22px;
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.3);
+        }
+
+        .hint a {
+            color: rgba(34,197,94,0.75);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .hint a:hover { color: var(--green); }
+
+        /* ── Footer ── */
+        footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 18px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.2);
+            font-size: 0.8rem;
+        }
+
+        /* ── Canvas particles ── */
+        #particles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Mobile ── */
+        @media (max-width: 600px) {
+            .navbar { flex-direction: column; gap: 12px; padding: 14px 6%; }
+            .nav-links { gap: 16px; }
+            .card { padding: 32px 24px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<canvas id="particles"></canvas>
+<div class="bg"></div>
+
+<header>
+    <nav class="navbar">
+        <a href="index.html" class="logo">🐧 Linux Essentials</a>
+        <ul class="nav-links">
+            <li><a href="index.html#about">About</a></li>
+            <li><a href="index.html#syllabus">Syllabus</a></li>
+            <li><a href="buy.html">Enroll</a></li>
+        </ul>
+    </nav>
+</header>
+
+<main>
+    <div class="card" id="card">
+
+        <div class="lock-icon" id="lockIcon">🔐</div>
+
+        <h1>Course Access</h1>
+        <p>Enter your password to unlock<br><strong style="color:rgba(255,255,255,0.85)">Linux Essentials</strong></p>
+
+        <div class="input-wrap">
+            <label for="password">Password</label>
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                onkeydown="if(event.key==='Enter') checkPassword()"
+            >
+            <button class="toggle-eye" onclick="toggleEye()" id="eyeBtn" title="Show/hide password">👁️</button>
+        </div>
+
+        <button class="btn-submit" id="submitBtn" onclick="checkPassword()">
+            <span id="btnText">Unlock Course →</span>
+            <div class="spinner" id="spinner"></div>
+        </button>
+
+        <div class="msg" id="msg"></div>
+
+        <p class="hint">Forgot your password? <a href="mailto:support@linuxessentials.com">Contact support</a></p>
+
+    </div>
+</main>
+
+<footer>
+    <p>© 2026 Linux Essentials. All Rights Reserved.</p>
+</footer>
+
+<script>
+    /* ── Password check ── */
+    const CORRECT = "linux123"; // ← change this
+
+    function checkPassword() {
+        const input  = document.getElementById('password');
+        const btn    = document.getElementById('submitBtn');
+        const text   = document.getElementById('btnText');
+        const spin   = document.getElementById('spinner');
+        const msg    = document.getElementById('msg');
+        const card   = document.getElementById('card');
+        const lock   = document.getElementById('lockIcon');
+        const pass   = input.value.trim();
+
+        if (!pass) {
+            showMsg('Please enter your password.', 'error');
+            input.focus();
+            return;
+        }
+
+        // Show loading
+        text.style.display = 'none';
+        spin.style.display = 'block';
+        btn.disabled = true;
+        msg.classList.remove('show');
+
+        setTimeout(() => {
+            spin.style.display = 'none';
+            text.style.display = '';
+            btn.disabled = false;
+
+            if (pass === CORRECT) {
+                lock.textContent = '✅';
+                showMsg('✓ Access granted! Redirecting…', 'success');
+                btn.style.background = '#16a34a';
+                setTimeout(() => {
+                    window.location.href = "dashboard.html";
+                }, 1200);
+            } else {
+                showMsg('✗ Incorrect password. Try again.', 'error');
+                input.value = '';
+                input.focus();
+                // Shake card
+                card.classList.remove('shake');
+                void card.offsetWidth; // reflow
+                card.classList.add('shake');
+                card.addEventListener('animationend', () => card.classList.remove('shake'), { once: true });
+            }
+        }, 700);
+    }
+
+    function showMsg(text, type) {
+        const el = document.getElementById('msg');
+        el.textContent = text;
+        el.className = `msg ${type} show`;
+    }
+
+    /* ── Eye toggle ── */
+    function toggleEye() {
+        const input = document.getElementById('password');
+        const btn   = document.getElementById('eyeBtn');
+        if (input.type === 'password') {
+            input.type = 'text';
+            btn.textContent = '🙈';
+        } else {
+            input.type = 'password';
+            btn.textContent = '👁️';
+        }
+    }
+
+    /* ── Particles ── */
+    (function () {
+        const canvas = document.getElementById('particles');
+        const ctx    = canvas.getContext('2d');
+        let W, H, pts = [];
+
+        function resize() {
+            W = canvas.width  = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+
+        class Dot {
+            constructor(init) {
+                this.x = Math.random() * W;
+                this.y = init ? Math.random() * H : H + 8;
+                this.r = Math.random() * 1.6 + 0.3;
+                this.vy = -(Math.random() * 0.35 + 0.12);
+                this.vx = (Math.random() - 0.5) * 0.25;
+                this.a  = Math.random() * 0.45 + 0.15;
+            }
+            step() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.y < -10) Object.assign(this, new Dot(false));
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(34,197,94,${this.a})`;
+                ctx.fill();
+            }
+        }
+
+        resize();
+        pts = Array.from({ length: 55 }, () => new Dot(true));
+        window.addEventListener('resize', resize);
+
+        (function loop() {
+            ctx.clearRect(0, 0, W, H);
+            pts.forEach(p => { p.step(); p.draw(); });
+            requestAnimationFrame(loop);
+        })();
+    })();
+
+    /* ── Ripple on button click ── */
+    document.getElementById('submitBtn').addEventListener('click', function (e) {
+        const btn    = this;
+        const rect   = btn.getBoundingClientRect();
+        const size   = Math.max(rect.width, rect.height);
+        const ripple = document.createElement('span');
+        ripple.style.cssText = `
+            position:absolute;
+            border-radius:50%;
+            background:rgba(255,255,255,0.22);
+            width:${size}px; height:${size}px;
+            left:${e.clientX - rect.left - size/2}px;
+            top:${e.clientY  - rect.top  - size/2}px;
+            transform:scale(0);
+            animation:rippleAnim 0.55s ease-out forwards;
+            pointer-events:none;
+        `;
+        const style = document.createElement('style');
+        style.textContent = `@keyframes rippleAnim { to { transform:scale(2.5); opacity:0; } }`;
+        document.head.appendChild(style);
+        btn.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+    });
+
+    /* ── Autofocus ── */
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('password').focus();
+    });
+</script>
+
+</body>
+</html>

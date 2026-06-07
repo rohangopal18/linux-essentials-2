@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Linux Essentials</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        body {
+            background: #f5f7fa;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 15px;
+            background: #22c55e;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+        }
+
+        .btn:hover {
+            background: #16a34a;
+        }
+
+        .note {
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>🐧 Linux Essentials Dashboard</h1>
+        <p>Welcome to your course. Start learning step by step.</p>
+    </div>
+
+    <!-- Lessons -->
+    <div class="grid">
+
+        <div class="card">
+            <h3>Lesson 1</h3>
+            <p>Introduction to Linux</p>
+            <a href="lessons/lesson1.html" class="btn">Start</a>
+        </div>
+
+        <div class="card">
+            <h3>Lesson 2</h3>
+            <p>Linux File System</p>
+            <a href="lessons/lesson2.html" class="btn">Start</a>
+        </div>
+
+        <div class="card">
+            <h3>Lesson 3</h3>
+            <p>Essential Commands</p>
+            <a href="lessons/lesson3.html" class="btn">Start</a>
+        </div>
+
+        <div class="card">
+            <h3>Lesson 4</h3>
+            <p>Permissions & Ownership</p>
+            <a href="lessons/lesson4.html" class="btn">Start</a>
+        </div>
+
+        <div class="card">
+            <h3>Lesson 5</h3>
+            <p>Shell Scripting Basics</p>
+            <a href="lessons/lesson5.html" class="btn">Start</a>
+        </div>
+
+    </div>
+
+    <p class="note" style="margin-top: 20px;">
+        Tip: Complete lessons in order for best understanding.
+    </p>
+
+</div>
+
+</body>
+</html>
